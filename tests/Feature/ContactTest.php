@@ -68,6 +68,35 @@ class ContactTest extends TestCase
         $this->assertDatabaseCount('contact_messages', 0);
     }
 
+    public function test_blocked_email_domain_is_silently_discarded(): void
+    {
+        Mail::fake();
+
+        foreach (['spam@lemail.my.id', 'Spam@LEMAIL.MY.ID', 'spam@mx.lemail.my.id'] as $email) {
+            $this->post('/contact', [
+                'name' => 'Spam Bot',
+                'email' => $email,
+                'subject' => 'Offre spéciale',
+                'message' => 'Un message de spam suffisamment long.',
+            ])->assertRedirect()->assertSessionHas('success');
+        }
+
+        $this->assertDatabaseCount('contact_messages', 0);
+        Mail::assertNothingSent();
+    }
+
+    public function test_similar_but_distinct_domain_is_accepted(): void
+    {
+        $this->post('/contact', [
+            'name' => 'Alice Dupont',
+            'email' => 'alice@notlemail.my.id',
+            'subject' => 'Demande de devis',
+            'message' => 'Bonjour, je souhaite un devis pour un outil métier.',
+        ])->assertRedirect();
+
+        $this->assertDatabaseCount('contact_messages', 1);
+    }
+
     // -------------------------------------------------------------------------
     // Envoi SMTP — notification interne + accusé de réception
     // -------------------------------------------------------------------------

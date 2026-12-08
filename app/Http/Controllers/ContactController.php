@@ -30,6 +30,12 @@ class ContactController extends Controller
             'message' => ['required', 'string', 'min:10', 'max:5000'],
         ]);
 
+        if ($this->isBlockedDomain($validated['email'])) {
+            $tracking->record('contact.spam_blocked', 'blocked_domain', [], $request);
+
+            return back()->with('success', 'Message envoyé.');
+        }
+
         $message = ContactMessage::create([
             ...$validated,
             'ip_hash' => hash('sha256', (string) $request->ip().config('app.key')),
@@ -44,6 +50,29 @@ class ContactController extends Controller
         $this->notify($message);
 
         return back()->with('success', 'Message envoyé.');
+    }
+
+    /**
+     * Vrai si le domaine de l'adresse, ou l'un de ses domaines parents, figure
+     * dans `contact.blocked_email_domains`.
+     */
+    private function isBlockedDomain(string $email): bool
+    {
+        $domain = rtrim(mb_strtolower(trim((string) substr(strrchr($email, '@') ?: '', 1))), '.');
+
+        if ($domain === '') {
+            return false;
+        }
+
+        foreach ((array) config('contact.blocked_email_domains', []) as $blocked) {
+            $blocked = mb_strtolower(trim((string) $blocked));
+
+            if ($blocked !== '' && ($domain === $blocked || str_ends_with($domain, '.'.$blocked))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
