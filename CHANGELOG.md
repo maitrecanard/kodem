@@ -5,6 +5,12 @@ Toutes les évolutions notables de ce projet sont consignées dans ce fichier.
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et le projet suit le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [1.22.2] (2026-12-08)
+
+### Fixed
+- Formulaire de contact : les adresses du domaine `lemail.my.id` (et de ses sous domaines) sont
+  écartées en silence, sans enregistrement ni envoi d'e-mail. Liste dans `config/contact.php`.
+
 ## [1.22.1] (2026-11-19)
 
 ### Fixed

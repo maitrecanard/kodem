@@ -38,4 +38,14 @@ return [
 
     'public_email' => 'mathieu.siaudeau@kodem.fr',
 
+    /*
+    | Domaines d'adresse e-mail refusés par le formulaire (spam constaté).
+    | Le domaine et tous ses sous domaines sont bloqués, sans tenir compte de
+    | la casse. Le message est écarté en silence, comme pour le honeypot.
+    */
+
+    'blocked_email_domains' => [
+        'lemail.my.id',
+    ],
+
 ];
