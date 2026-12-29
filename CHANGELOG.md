@@ -5,6 +5,12 @@ Toutes les évolutions notables de ce projet sont consignées dans ce fichier.
 Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)
 et le projet suit le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [1.22.3] (2026-12-29)
+
+### Fixed
+- Formulaire de contact : un message dont le nom contient une adresse web est écarté en silence,
+  sans enregistrement, notification ni accusé de réception. Le domaine `probox.my.id` est bloqué.
+
 ## [1.22.2] (2026-12-08)
 
 ### Fixed

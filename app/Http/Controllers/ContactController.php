@@ -36,6 +36,12 @@ class ContactController extends Controller
             return back()->with('success', 'Message envoyé.');
         }
 
+        if ($this->containsUrl($validated['name'])) {
+            $tracking->record('contact.spam_blocked', 'url_in_name', [], $request);
+
+            return back()->with('success', 'Message envoyé.');
+        }
+
         $message = ContactMessage::create([
             ...$validated,
             'ip_hash' => hash('sha256', (string) $request->ip().config('app.key')),
@@ -50,6 +56,15 @@ class ContactController extends Controller
         $this->notify($message);
 
         return back()->with('success', 'Message envoyé.');
+    }
+
+    /**
+     * Vrai si le texte contient une adresse web. Réservé au champ « nom » : un
+     * lien est légitime dans le sujet, la structure ou le message d'un prospect.
+     */
+    private function containsUrl(string $text): bool
+    {
+        return preg_match('~https?://|\bwww\.~i', $text) === 1;
     }
 
     /**

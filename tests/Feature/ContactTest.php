@@ -68,6 +68,33 @@ class ContactTest extends TestCase
         $this->assertDatabaseCount('contact_messages', 0);
     }
 
+    public function test_a_url_in_the_name_is_silently_discarded(): void
+    {
+        Mail::fake();
+
+        foreach (['Prize winner> https://exampletest.com', 'Big win-> HTTP://spam.test/x', 'Lucky you www.spam.test'] as $name) {
+            $this->post('/contact', $this->validPayload(['name' => $name]))
+                ->assertRedirect()
+                ->assertSessionHas('success');
+        }
+
+        $this->assertDatabaseCount('contact_messages', 0);
+        Mail::assertNothingSent();
+    }
+
+    public function test_a_url_outside_the_name_is_accepted(): void
+    {
+        Mail::fake();
+
+        $this->post('/contact', $this->validPayload([
+            'company' => 'www.exemple.fr',
+            'subject' => 'Refonte de https://exemple.fr',
+            'message' => 'Bonjour, voici mon site actuel : https://exemple.fr',
+        ]))->assertRedirect();
+
+        $this->assertDatabaseCount('contact_messages', 1);
+    }
+
     public function test_blocked_email_domain_is_silently_discarded(): void
     {
         Mail::fake();
