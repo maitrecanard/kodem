@@ -46,6 +46,7 @@ return [
 
     'blocked_email_domains' => [
         'lemail.my.id',
+        'probox.my.id',
     ],
 
 ];
